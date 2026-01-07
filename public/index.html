@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LAN Werewolf — by Usamah</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <h1>Werewolf</h1>
+        <p class="tagline">Made by Usamah :)</p>
+        <div class="phase-banner">
+          <span id="phase-label">Lobby</span>
+          <div class="timer-wrapper">
+            <div id="timer-bar"></div>
+          </div>
+          <span id="timer-text"></span>
+          <span id="wolf-range" class="wolf-range hidden"></span>
+        </div>
+      </header>
+
+      <main>
+        <section id="join-panel" class="card">
+          <h2>Join Lobby</h2>
+          <form id="join-form" autocomplete="off">
+            <label for="name-input">Name</label>
+            <input
+              id="name-input"
+              type="text"
+              minlength="2"
+              maxlength="16"
+              placeholder="Enter your name"
+              required
+            />
+            <div class="form-actions">
+              <button type="submit" class="primary">Join</button>
+              <button type="button" id="claim-host" class="secondary">Claim Host</button>
+              <button type="button" id="reconnect-button" class="secondary hidden">
+                Reconnect as Last Player
+              </button>
+            </div>
+            <p class="hint">Host shares the LAN link: http://&lt;LAN-IP&gt;:3000</p>
+            <p class="hint">Players join using the same Wi-Fi network.</p>
+          </form>
+        </section>
+
+        <section id="host-controls" class="card hidden">
+          <h2>Host Controls</h2>
+          <label for="mode-select">Game Mode</label>
+          <select id="mode-select"></select>
+          <div class="form-actions">
+            <button type="button" id="start-game" class="primary">Start Game</button>
+            <button type="button" id="reset-game" class="secondary">Reset to Lobby</button>
+          </div>
+          <p class="hint">Supports 5–16 players. Choose higher spice for more chaos.</p>
+          <div id="lan-links" class="lan-links hidden">
+            <h3>Shareable LAN Links</h3>
+            <ul id="lan-links-list" class="lan-links-list"></ul>
+          </div>
+        </section>
+
+        <section id="lobby" class="card">
+          <h2>Players</h2>
+          <ul id="player-list" class="player-list"></ul>
+          <button type="button" id="ready-toggle" class="primary hidden">Ready Up</button>
+        </section>
+
+        <section id="actions" class="card hidden">
+          <h2>Phase Actions</h2>
+          <div id="action-content" class="action-content"></div>
+        </section>
+
+        <section id="private" class="card hidden">
+          <h2>Your Secrets</h2>
+          <p class="hint subtle">Scroll to keep this hidden from the table.</p>
+          <div id="role-info" class="role-info"></div>
+          <h3>Private Log</h3>
+          <div id="private-log" class="log-list"></div>
+        </section>
+
+        <section id="logs" class="card">
+          <h2>Night Log</h2>
+          <div id="log-list" class="log-list"></div>
+        </section>
+
+        <section id="guide" class="card">
+          <h2>Guide</h2>
+          <details>
+            <summary>Roles &amp; Powers</summary>
+            <div id="roles-guide" class="roles-grid"></div>
+          </details>
+          <details>
+            <summary>Game Flow</summary>
+            <ul class="flow-list">
+              <li>Night (1 min): Werewolves hunt, Doctor protects, Investigator learns truths, and everyone may whisper once.</li>
+              <li>Day (2 min): Discuss results, share info, request a vote when ready.</li>
+              <li>Choose Suspect (30s): Accuse a suspect; highest vote stands trial.</li>
+              <li>Execution Trial (45s): Vote to execute or spare the accused Villager.</li>
+              <li>Whispers reset every night; stay vigilant for secret alliances.</li>
+              <li>Victory: Villagers eliminate all werewolves, or wolves gain majority, or the Clown is lynched.</li>
+              <li>Simple mode reveals roles on death; spicy modes keep secrets until the finale.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section id="single-player-tools" class="card single-player-card">
+          <h2 class="single-player-heading">Single Player Test Mode</h2>
+          <p class="single-player-subtitle">
+            Quick offline rounds for testing. Hidden here so the real lobby stays clean.
+          </p>
+          <div class="single-player-settings">
+            <div class="single-player-row">
+              <label for="single-player-mode">Mode</label>
+              <select id="single-player-mode">
+                <option value="simple">Simple (Default)</option>
+                <option value="spicy">Spicy</option>
+                <option value="superSpicy">Super Spicy</option>
+              </select>
+            </div>
+            <div class="single-player-options">
+              <label class="option">
+                <input type="checkbox" id="single-player-fast" />
+                Fast Mode (70% shorter phases)
+              </label>
+              <label class="option">
+                <input type="checkbox" id="show-roles" />
+                Show All Roles
+              </label>
+            </div>
+            <button type="button" id="single-player" class="tertiary">
+              🧍‍♂️ Single Player (Offline Test Mode)
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <div id="phase-overlay" class="phase-overlay hidden">
+      <div class="phase-overlay-content">
+        <h2 id="phase-overlay-title"></h2>
+        <p id="phase-overlay-subtitle"></p>
+      </div>
+    </div>
+
+    <div id="event-overlay" class="event-overlay hidden">
+      <div class="event-overlay-content">
+        <h2 id="event-overlay-title"></h2>
+        <p id="event-overlay-message"></p>
+      </div>
+    </div>
+
+    <div id="audio-bank" aria-hidden="true">
+      <audio id="sound-start" src="sounds/start.wav" preload="auto"></audio>
+      <audio id="sound-night" src="sounds/night.wav" preload="auto"></audio>
+      <audio id="sound-dawn" src="sounds/dawn.wav" preload="auto"></audio>
+      <audio id="sound-eliminate" src="sounds/eliminate.wav" preload="auto"></audio>
+      <audio id="sound-vote" src="sounds/vote.wav" preload="auto"></audio>
+      <audio id="sound-victory" src="sounds/victory.wav" preload="auto"></audio>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="aiEngine.js" defer></script>
+    <script src="localGame.js" defer></script>
+    <script src="script.js" defer></script>
+  </body>
+</html>
